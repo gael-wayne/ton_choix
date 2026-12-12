@@ -36,8 +36,7 @@ li>*:not(.fill){position:relative;z-index:1}
 li:nth-child(-n+3) .rk{color:var(--acc)}
 .t{min-width:0}
 .t b{display:block;font-weight:600;overflow-wrap:anywhere}
-.t a{color:var(--mute);font-size:13px;text-decoration:none}
-.t a:hover{text-decoration:underline}
+.t .art{display:block;color:var(--mute);font-size:13px}
 .n{font-weight:800;min-width:2ch;text-align:right}
 button{font:600 14px "Bricolage Grotesque",system-ui,sans-serif;padding:8px 14px;border-radius:999px;border:1.5px solid var(--acc);background:transparent;color:var(--acc);cursor:pointer}
 button:hover{background:var(--bar)}
@@ -85,10 +84,9 @@ const firebaseConfig={
 };
 // =====================================
 
-const BASE="https://justback.vercel.app/";
 const RAW=[["Aline - Christophe","aline"],["Baby can I hold you - Tracy Chapman","tracy"],["Beds are burning - Midnight Oil","beds"],["Breakfast in America - Supertramp","breakfast"],["Butterfly - Superbus","butter"],["Ces idées là - Louis Bertignac","ces idees"],["Comme toi - Jean Jacques Goldman","comme toi"],["Déjeuner en paix - Stéphan Eicher","dejeuner"],["Diego - Michel Berger","diego"],["Don't cry - guns n'roses","don't cry"],["Encore et encore - Francis Cabrel","encore"],["Et meme apres - Hoshi","et meme apres"],["Flowers - Miley Cyrus","flowers"],["Hallelujah - Jeff Buckley","Hallelujah"],["I want to break free - Queen","i want"],["Je te promets - Johnny Hallyday","Je te promets"],["Jeune et con - Damien Saez","jeune"],["Knockin' on heaven's door - Dylan Guns n'roses","knockin"],["L'envie - Johnny Hallyday","envie"],["L'hymne à l'amour - Edith Piaf","lhymne"],["La grenade - Clara Lucciani","la grenade"],["Lola - Superbus","lola"],["Marcia Baila - Rita Mitsouko","marcia"],["nous - Julien Doré","nous"],["Protège moi - placebo","protect"],["rolling in the deep - Adèle","rolling"],["Sailing - Rod Stewart","sailing"],["should i stay or should i go - The Clash","should i"],["Stand by me - Ben E King","stand by"],["sweet dreams - eurythmics","sweet"],["Take on me - Aha","takeonme"],["Tes états d'ame Eric - Luna Parker","tes etats"],["Toi et moi - Guillaume Grand","toi et moi"],["Try - Pink","try"],["tous les cris les sos - Daniel Balavoine","sos"],["Un autre monde - Téléphone","un autre monde"],["Unchain my heart - Joe Cocker","unchain"],["What's up - 4 not blond","whatsup"],["with or without you -U2","with or"],["Zombie - Cranberries","zombie"]];
 const IDX=new Map();
-const SONGS=RAW.map(([label,f],i)=>{const k=label.indexOf(" - ");return{i,id:f,title:k>0?label.slice(0,k):label,artist:k>0?label.slice(k+3):"",url:BASE+encodeURI(f+".html")}});
+const SONGS=RAW.map(([label,f],i)=>{const k=label.indexOf(" - ");return{i,id:f,title:k>0?label.slice(0,k):label,artist:k>0?label.slice(k+3):""}});
 
 SONGS.forEach(s=>IDX.set(s.id,s.i));
 let tally=new Array(SONGS.length).fill(0); // votes par chanson
@@ -111,8 +109,7 @@ function render(){
     const rk=document.createElement("span");rk.className="rk";rk.textContent=idx+1;
     const t=document.createElement("div");t.className="t";
     const b=document.createElement("b");b.textContent=s.title;t.appendChild(b);
-    const a=document.createElement("a");a.href=s.url;a.target="_blank";a.rel="noopener";
-    a.textContent=(s.artist?s.artist+" · ":"")+"voir la chanson";t.appendChild(a);
+    if(s.artist){const a=document.createElement("span");a.className="art";a.textContent=s.artist;t.appendChild(a)}
     const n=document.createElement("span");n.className="n";n.textContent=tally[s.i];
     const btn=document.createElement("button");
     const on=mine.has(s.i);btn.className=on?"on":"";btn.textContent=on?"Mon vote ✓":"Voter";
