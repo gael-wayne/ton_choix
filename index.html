@@ -73,7 +73,7 @@ import {initializeApp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase
 import {getAuth,signInAnonymously} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 import {getFirestore,collection,doc,onSnapshot,setDoc,deleteDoc} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
-// ====== À REMPLIR : Firebase console > Paramètres du projet > Vos applications > Configuration ======
+// ====== Configuration Firebase ======
 const firebaseConfig={
   apiKey: "AIzaSyA7OKBFBCNgSaR1L04J97ig44UKVs62328",
   authDomain: "ton-choix.firebaseapp.com",
@@ -83,12 +83,14 @@ const firebaseConfig={
   appId: "1:340980442383:web:261d541389b40eb9318a7a",
   measurementId: "G-3VR3FZLWGX"
 };
-// ======================================================================================================
+// =====================================
 
 const BASE="https://justback.vercel.app/";
-const RAW=[["A ma place - Zazie Axel Bauer","place"],["Aline - Christophe","aline"],["Amazing Grace - Dan Vasc","amazing grace"],["Baby can I hold you - Tracy Chapman","tracy"],["Beat it - Michael Jackson","beat it"],["Beds are burning - Midnight Oil","beds"],["Boulevard of the Broken Dreams - Green Day","boulevard"],["Butterfly - Superbus","butter"],["Ces idées là - Louis Bertignac","ces idees"],["Chandelier - Sia","chandelier"],["Comme toi - Jean Jacques Goldman","comme toi"],["Creep - Radiohead","creep"],["Dernière danse - KYO","derniere danse"],["Des armes - Noir Désir","armes"],["Déjeuner en paix - Stéphan Eicher","dejeuner"],["Diego - Michel Berger","diego"],["Don't cry - guns n'roses","don't cry"],["Encore et encore - Francis Cabrel","encore"],["Et meme apres - Hoshi","et meme apres"],["Flowers - Miley Cyrus","flowers"],["Forever and one - Helloween","forever"],["Hallelujah - Jeff Buckley","Hallelujah"],["I love rock and roll - Joan Jett","i love rock"],["I want to break free - Queen","i want"],["It's my life - Bon Jovi","my life"],["Je te promets - Johnny Hallyday","Je te promets"],["Jeune et con - Damien Saez","jeune"],["Just like a pill - pink","just like"],["Knockin' on heaven's door - Dylan Guns n'roses","knockin"],["L'envie - Johnny Hallyday","envie"],["L'homme pressé - Noir Désir","lhomme"],["L'hymne à l'amour - Edith Piaf","lhymne"],["La bombe humaine - Téléphone","bombe"],["La grenade - Clara Lucciani","la grenade"],["like a prayer - Madonna","like a prayer"],["Lola - Superbus","lola"],["Losing my religion - REM","losing my"],["Mademoiselle chante le blues","mlle chante le blues"],["Marcia Baila - Rita Mitsouko","marcia"],["Marinière - Hoshi","mariniere"],["Medley- Pink Floyd","medley"],["Mes défauts - Superbus","defauts"],["Mmm mmm mmm - Crash test dummy","mmm"],["Morts aux Cons - Tagada Jones","mort aux cons"],["Mourir demain - Obispo","mourir demain"],["New York avec toi - Téléphone","new york"],["nous - Julien Doré","nous"],["Popcorn salé - Santa","popcorn sale"],["Protège moi - placebo","protect"],["Puisque tu pars - Goldman","puisque"],["rolling in the deep - Adèle","rolling"],["Sailing - Rod Stewart","sailing"],["Si seulement - Calogero","si seulement"],["Stand by me - Ben E King","stand by"],["Take on me - Aha","takeonme"],["Tes états d'ame Eric - Luna Parker","tes etats"],["Toi et moi - Guillaume Grand","toi et moi"],["Torn - Natalie Imbruglia","torn"],["Try - Pink","try"],["tous les cris les sos - Daniel Balavoine","sos"],["Un autre monde - Téléphone","un autre monde"],["Un jour en france - Noir Désir","un jour"],["Unchain my heart - Joe Cocker","unchain"],["We are the Champions - Queen","we are the champions"],["What's up - 4 not blond","whatsup"],["with or without you -U2","with or"],["Zombie - Cranberries","zombie"]];
-const SONGS=RAW.map(([label,f],i)=>{const k=label.indexOf(" - ");return{i,title:k>0?label.slice(0,k):label,artist:k>0?label.slice(k+3):"",url:BASE+encodeURI(f+".html")}});
+const RAW=[["Aline - Christophe","aline"],["Baby can I hold you - Tracy Chapman","tracy"],["Beds are burning - Midnight Oil","beds"],["Breakfast in America - Supertramp","breakfast"],["Butterfly - Superbus","butter"],["Ces idées là - Louis Bertignac","ces idees"],["Comme toi - Jean Jacques Goldman","comme toi"],["Déjeuner en paix - Stéphan Eicher","dejeuner"],["Diego - Michel Berger","diego"],["Don't cry - guns n'roses","don't cry"],["Encore et encore - Francis Cabrel","encore"],["Et meme apres - Hoshi","et meme apres"],["Flowers - Miley Cyrus","flowers"],["Hallelujah - Jeff Buckley","Hallelujah"],["I want to break free - Queen","i want"],["Je te promets - Johnny Hallyday","Je te promets"],["Jeune et con - Damien Saez","jeune"],["Knockin' on heaven's door - Dylan Guns n'roses","knockin"],["L'envie - Johnny Hallyday","envie"],["L'hymne à l'amour - Edith Piaf","lhymne"],["La grenade - Clara Lucciani","la grenade"],["Lola - Superbus","lola"],["Marcia Baila - Rita Mitsouko","marcia"],["nous - Julien Doré","nous"],["Protège moi - placebo","protect"],["rolling in the deep - Adèle","rolling"],["Sailing - Rod Stewart","sailing"],["should i stay or should i go - The Clash","should i"],["Stand by me - Ben E King","stand by"],["sweet dreams - eurythmics","sweet"],["Take on me - Aha","takeonme"],["Tes états d'ame Eric - Luna Parker","tes etats"],["Toi et moi - Guillaume Grand","toi et moi"],["Try - Pink","try"],["tous les cris les sos - Daniel Balavoine","sos"],["Un autre monde - Téléphone","un autre monde"],["Unchain my heart - Joe Cocker","unchain"],["What's up - 4 not blond","whatsup"],["with or without you -U2","with or"],["Zombie - Cranberries","zombie"]];
+const IDX=new Map();
+const SONGS=RAW.map(([label,f],i)=>{const k=label.indexOf(" - ");return{i,id:f,title:k>0?label.slice(0,k):label,artist:k>0?label.slice(k+3):"",url:BASE+encodeURI(f+".html")}});
 
+SONGS.forEach(s=>IDX.set(s.id,s.i));
 let tally=new Array(SONGS.length).fill(0); // votes par chanson
 let mine=new Set();                         // mes chansons votées
 let backend=null;                           // {db, myId} si le vote partagé est disponible
@@ -128,7 +130,7 @@ function recompute(){
   const t=new Array(SONGS.length).fill(0);let m=new Set();
   docs.forEach(d=>{
     if((d.epoch||0)!==epoch||!Array.isArray(d.songs))return;
-    new Set(d.songs.filter(s=>Number.isInteger(s)&&s>=0&&s<SONGS.length)).forEach(s=>{t[s]++;if(backend&&d.id===backend.myId)m.add(s)});
+    new Set(d.songs.map(k=>IDX.get(k)).filter(i=>i!==undefined)).forEach(s=>{t[s]++;if(backend&&d.id===backend.myId)m.add(s)});
   });
   tally=t;mine=m;render();
 }
@@ -139,7 +141,7 @@ async function vote(i){
   }
   try{
     const ref=backend.db.doc("votes/"+backend.myId);
-    if(sel.size===0)await ref.delete();else await ref.set({songs:[...sel].sort((x,y)=>x-y),epoch});
+    if(sel.size===0)await ref.delete();else await ref.set({songs:[...sel].map(i=>SONGS[i].id),epoch});
   }catch(e){$("note").textContent="Le vote n’a pas pu être enregistré. Réessayez."}
 }
 
