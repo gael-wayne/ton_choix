@@ -3,7 +3,6 @@
 <head>
 <meta charset="utf-8">
 <title>JustBack : votez pour vos chansons</title>
-<meta name="claude:search" content="Application de vote pour choisir une chanson parmi la liste JustBack (64 titres de variété française et de rock). Chaque personne peut voter pour plusieurs titres, le classement se met à jour en direct sur tous les écrans, et un QR code permet de rejoindre le vote depuis un téléphone, les plus votés en premier. Aussi appelée sondage ou hit-parade.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@400;600;800&display=swap">
 <style>
@@ -18,7 +17,6 @@ body.nologo-off::after{content:"JustBack";position:fixed;inset:0;z-index:-1;disp
 #qrbox{display:none;background:#fff;color:#14213d;border-radius:14px;padding:18px;margin-bottom:16px;text-align:center}
 #qrbox.open{display:block}#qrbox svg{width:min(70vw,260px);height:auto;display:block;margin:0 auto 8px}
 #qrbox p{margin:0;font-size:14px}
-#logoUp{display:none}
 #resetbox{display:none;border:1px solid var(--line);background:var(--card);border-radius:14px;padding:14px;margin-bottom:16px}
 #resetbox.open{display:block}#resetbox .row{display:flex;gap:8px;flex-wrap:wrap}
 #resetbox input{flex:1;min-width:160px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:transparent;color:var(--ink);font:inherit}
@@ -57,7 +55,6 @@ button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(-
 <p class="sub">Votez pour une ou plusieurs chansons. Les plus votées passent en tête, en direct.</p>
 <div class="bar">
 <button id="qrbtn" aria-expanded="false">QR code</button>
-<label id="logoUp"><button type="button" id="logobtn">Remplacer le logo</button><input type="file" id="logofile" accept="image/*" hidden></label>
 <button id="resetbtn" aria-expanded="false">Remise à zéro</button>
 <span class="live off" id="live"><i></i><span>Hors ligne</span></span>
 </div>
@@ -71,7 +68,23 @@ button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(-
 <p class="note" id="note"></p>
 </main>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
-<script>
+<script type="module">
+import {initializeApp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import {getAuth,signInAnonymously} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import {getFirestore,collection,doc,onSnapshot,setDoc,deleteDoc} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+// ====== À REMPLIR : Firebase console > Paramètres du projet > Vos applications > Configuration ======
+const firebaseConfig={
+  apiKey: "AIzaSyA7OKBFBCNgSaR1L04J97ig44UKVs62328",
+  authDomain: "ton-choix.firebaseapp.com",
+  projectId: "ton-choix",
+  storageBucket: "ton-choix.firebasestorage.app",
+  messagingSenderId: "340980442383",
+  appId: "1:340980442383:web:261d541389b40eb9318a7a",
+  measurementId: "G-3VR3FZLWGX"
+};
+// ======================================================================================================
+
 const BASE="https://justback.vercel.app/";
 const RAW=[["A ma place - Zazie Axel Bauer","place"],["Aline - Christophe","aline"],["Amazing Grace - Dan Vasc","amazing grace"],["Baby can I hold you - Tracy Chapman","tracy"],["Beat it - Michael Jackson","beat it"],["Beds are burning - Midnight Oil","beds"],["Boulevard of the Broken Dreams - Green Day","boulevard"],["Butterfly - Superbus","butter"],["Ces idées là - Louis Bertignac","ces idees"],["Chandelier - Sia","chandelier"],["Comme toi - Jean Jacques Goldman","comme toi"],["Creep - Radiohead","creep"],["Dernière danse - KYO","derniere danse"],["Des armes - Noir Désir","armes"],["Déjeuner en paix - Stéphan Eicher","dejeuner"],["Diego - Michel Berger","diego"],["Don't cry - guns n'roses","don't cry"],["Encore et encore - Francis Cabrel","encore"],["Et meme apres - Hoshi","et meme apres"],["Flowers - Miley Cyrus","flowers"],["Forever and one - Helloween","forever"],["Hallelujah - Jeff Buckley","Hallelujah"],["I love rock and roll - Joan Jett","i love rock"],["I want to break free - Queen","i want"],["It's my life - Bon Jovi","my life"],["Je te promets - Johnny Hallyday","Je te promets"],["Jeune et con - Damien Saez","jeune"],["Just like a pill - pink","just like"],["Knockin' on heaven's door - Dylan Guns n'roses","knockin"],["L'envie - Johnny Hallyday","envie"],["L'homme pressé - Noir Désir","lhomme"],["L'hymne à l'amour - Edith Piaf","lhymne"],["La bombe humaine - Téléphone","bombe"],["La grenade - Clara Lucciani","la grenade"],["like a prayer - Madonna","like a prayer"],["Lola - Superbus","lola"],["Losing my religion - REM","losing my"],["Mademoiselle chante le blues","mlle chante le blues"],["Marcia Baila - Rita Mitsouko","marcia"],["Marinière - Hoshi","mariniere"],["Medley- Pink Floyd","medley"],["Mes défauts - Superbus","defauts"],["Mmm mmm mmm - Crash test dummy","mmm"],["Morts aux Cons - Tagada Jones","mort aux cons"],["Mourir demain - Obispo","mourir demain"],["New York avec toi - Téléphone","new york"],["nous - Julien Doré","nous"],["Popcorn salé - Santa","popcorn sale"],["Protège moi - placebo","protect"],["Puisque tu pars - Goldman","puisque"],["rolling in the deep - Adèle","rolling"],["Sailing - Rod Stewart","sailing"],["Si seulement - Calogero","si seulement"],["Stand by me - Ben E King","stand by"],["Take on me - Aha","takeonme"],["Tes états d'ame Eric - Luna Parker","tes etats"],["Toi et moi - Guillaume Grand","toi et moi"],["Torn - Natalie Imbruglia","torn"],["Try - Pink","try"],["tous les cris les sos - Daniel Balavoine","sos"],["Un autre monde - Téléphone","un autre monde"],["Un jour en france - Noir Désir","un jour"],["Unchain my heart - Joe Cocker","unchain"],["We are the Champions - Queen","we are the champions"],["What's up - 4 not blond","whatsup"],["with or without you -U2","with or"],["Zombie - Cranberries","zombie"]];
 const SONGS=RAW.map(([label,f],i)=>{const k=label.indexOf(" - ");return{i,title:k>0?label.slice(0,k):label,artist:k>0?label.slice(k+3):"",url:BASE+encodeURI(f+".html")}});
@@ -131,13 +144,9 @@ async function vote(i){
 }
 
 function setLive(on){const l=$("live");l.className="live"+(on?"":" off");l.lastChild.textContent=on?"En direct":"Hors ligne"}
-function setLogo(id){
-  if(/^[0-9a-f]{32}$/.test(id||"")){document.documentElement.style.setProperty("--logo","url(/_blob/"+id+")");document.body.classList.remove("nologo")}
-  
-}
 
 // QR code (lien de l'application)
-const APP_URL="https://claude.ai/artifact/XVSyAXHd3kEnC4GVReVEdc";
+const APP_URL=location.href.split("#")[0];
 function drawQR(){
   try{
     const qr=qrcode(0,"M");qr.addData(APP_URL);qr.make();
@@ -171,29 +180,19 @@ render();
 
 (async()=>{
   try{
-    const [db,user,assets]=await Promise.all([claude.use("db"),claude.use("user"),claude.use("assets")]);
-    if(!db||!user)return;
-    const myId=await user.id();
+    if(firebaseConfig.apiKey.startsWith("VOTRE_"))throw new Error("Firebase non configuré");
+    const app=initializeApp(firebaseConfig),auth=getAuth(app),fs=getFirestore(app);
+    const myId=(await signInAnonymously(auth)).user.uid;
+    const db={doc:p=>({set:d=>setDoc(doc(fs,p),d),delete:()=>deleteDoc(doc(fs,p))})};
     backend={db,myId};localMode=false;setLive(true);
-    db.collection("votes").onSnapshot(snap=>{
+    onSnapshot(collection(fs,"votes"),snap=>{
       docs=snap.docs.map(d=>({id:d.id,songs:d.data().songs,epoch:d.data().epoch}));
       setLive(true);recompute();
     },()=>{backend=null;localMode=true;setLive(false);render()});
-    db.doc("config/reset").onSnapshot(s=>{
-      const v=s.exists?s.data().epoch:0;epoch=Number.isFinite(v)?v:0;recompute();
+    onSnapshot(doc(fs,"config/reset"),s=>{
+      const v=s.exists()?s.data().epoch:0;epoch=Number.isFinite(v)?v:0;recompute();
     },()=>{});
-    db.doc("config/logo").onSnapshot(s=>{if(s.exists)setLogo(s.data().id)},()=>{});
-    if(assets){ // seuls les éditeurs peuvent changer le logo
-      $("logoUp").style.display="inline-block";
-      $("logobtn").onclick=()=>$("logofile").click();
-      $("logofile").onchange=async e=>{
-        const f=e.target.files[0];if(!f)return;
-        try{const r=await assets.upload(f);await db.doc("config/logo").set({id:r.id})}
-        catch(err){$("note").textContent="Le logo n’a pas pu être enregistré."}
-        e.target.value="";
-      };
-    }
-  }catch(e){backend=null;localMode=true;setLive(false);render()}
+  }catch(e){console.warn(e);backend=null;localMode=true;setLive(false);render()}
 })();
 </script>
 </body>
